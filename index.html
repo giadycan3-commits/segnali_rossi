@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Segnali rossi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&amp;family=Lexend:wght@400;500;600;700&amp;family=Special+Elite&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Idea: un dossier su carta color crema, con prove mostrate come schermate di telefono e un filo rosso che lega le stanze. Il rosso e' l'unico colore d'allarme. */
+  --carta:#F6F0E4; --carta-2:#EADFC9; --foglio:#FBF8F0;
+  --inchiostro:#23283A; --inchiostro-2:#585E78;
+  --arancio:#F59E3F; --viola:#9B7BD4; --blu:#4C8DD6; --rosso:#D8353C; --rosso-testo:#B3262D;
+  --schermo:#EEF1F6; --ok:#2B7A5A;
+  --display:'Special Elite','Courier New',monospace;
+  --body:'Lexend',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mano:'Caveat','Bradley Hand',cursive;
+  --grana:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .14 0 0 0 0 .16 0 0 0 0 .23 0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background-color:var(--carta);background-image:var(--grana);color:var(--inchiostro);font:400 16px/1.55 var(--body);-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;letter-spacing:.01em}
+h2{font-size:26px;line-height:1.15}
+h3{font-size:19px;line-height:1.2}
+p{margin:0 0 .7em}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+.eyebrow{font:400 12px/1.2 var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--inchiostro-2)}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 90px;display:flex;flex-direction:column;gap:18px}
+.muted{color:var(--inchiostro-2)}
+.small{font-size:14px}
+
+/* barra in alto */
+.top{position:sticky;top:0;z-index:20;background:rgba(246,240,228,.95);backdrop-filter:blur(6px);border-bottom:1px dashed rgba(35,40,58,.3)}
+.top-in{max-width:560px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:8px}
+.brand{font:400 14px var(--display);letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--rosso);display:inline-block}
+.team{margin-left:auto;font-size:13px;color:var(--inchiostro-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.mini{border:1.5px solid var(--inchiostro);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:500;min-height:34px}
+.mini.red{border-color:var(--rosso-testo);color:var(--rosso-testo)}
+
+/* fogli e bottoni */
+.sheet{background:var(--foglio);border:1px solid rgba(35,40,58,.14);box-shadow:0 1px 0 rgba(35,40,58,.06),0 12px 22px -14px rgba(35,40,58,.45);padding:18px 16px;border-radius:3px;position:relative}
+.sheet.tilt{transform:rotate(-.6deg)}
+.sheet.tape::before{content:"";position:absolute;top:-10px;left:50%;width:84px;height:22px;margin-left:-42px;background:rgba(245,214,120,.6);transform:rotate(-2deg);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:6px;border:2px solid var(--inchiostro);background:var(--inchiostro);color:var(--carta);font-weight:600;font-size:16px;text-align:center}
+.btn.red{background:var(--rosso);border-color:var(--rosso);color:#fff}
+.btn.ghost{background:transparent;color:var(--inchiostro)}
+.btn.block{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.back{align-self:flex-start;background:none;border:0;padding:6px 0;font-weight:500;color:var(--inchiostro-2);min-height:40px}
+.stamp{display:inline-block;border:2.5px solid var(--rosso-testo);color:var(--rosso-testo);font:400 14px var(--display);letter-spacing:.14em;text-transform:uppercase;padding:4px 10px;transform:rotate(-5deg);border-radius:3px}
+.warn{background:#FCE6E2;border-left:4px solid var(--rosso);padding:10px 12px;border-radius:3px;font-size:15px}
+.good{background:#E1F1E8;border-left:4px solid var(--ok);padding:10px 12px;border-radius:3px;font-size:15px}
+.note{background:#FFF1B8;padding:12px 14px;border-radius:2px;font-size:15px;box-shadow:0 6px 12px -8px rgba(0,0,0,.4);transform:rotate(.6deg)}
+
+/* copertina */
+.cover{text-align:left;padding:26px 20px 22px}
+.cover .tab{position:absolute;top:-26px;left:18px;background:var(--carta-2);border:1px solid rgba(35,40,58,.18);border-bottom:0;padding:5px 14px;font:400 12px var(--display);letter-spacing:.18em;text-transform:uppercase;border-radius:6px 6px 0 0}
+.title{font:400 clamp(40px,12vw,58px)/.98 var(--display);margin:16px 0 8px;text-transform:uppercase;letter-spacing:.02em}
+.title .r{color:var(--rosso-testo);display:block}
+.deco{width:100%;height:auto;margin:6px 0 12px}
+.field label{display:block;font-weight:500;margin-bottom:6px}
+.field input[type=text],textarea{width:100%;font:inherit;padding:12px;border:2px solid var(--inchiostro);border-radius:6px;background:#fff;color:var(--inchiostro)}
+textarea{min-height:110px;resize:vertical}
+
+/* lettera */
+.lettera{font:600 22px/1.3 var(--mano);color:#2a3350;background:#fff;background-image:repeating-linear-gradient(transparent 0 28px,rgba(76,141,214,.22) 28px 29px);padding:18px 18px 14px 22px;border-left:3px solid rgba(216,53,60,.5)}
+.rules{margin:0;padding-left:20px}
+.rules li{margin:4px 0}
+
+/* mappa delle stanze con il filo rosso */
+.rooms{position:relative;display:flex;flex-direction:column;gap:16px;padding-left:36px}
+.room{position:relative}
+.room::before{content:"";position:absolute;left:-36px;top:24px;width:18px;height:18px;border-radius:50%;background:var(--carta-2);border:3px solid var(--inchiostro-2);z-index:1}
+.room.done::before{background:var(--rosso);border-color:var(--rosso)}
+.room.cur::before{border-color:var(--rosso);background:#fff}
+.room::after{content:"";position:absolute;left:-28px;top:42px;bottom:-40px;border-left:3px dashed rgba(35,40,58,.3)}
+.room.done::after{border-left:3px solid var(--rosso)}
+.room:last-child::after{display:none}
+.rcard{display:block;width:100%;text-align:left;background:var(--foglio);border:1px solid rgba(35,40,58,.16);padding:14px 14px 14px 16px;border-radius:3px;box-shadow:0 10px 18px -14px rgba(35,40,58,.5);min-height:84px}
+.room.cur .rcard{border-color:var(--rosso);box-shadow:0 0 0 2px rgba(216,53,60,.25),0 10px 18px -14px rgba(35,40,58,.5)}
+.rcard[disabled]{background:rgba(251,248,240,.55);opacity:1}
+.rcard .num{font:400 13px var(--display);letter-spacing:.16em;color:var(--inchiostro-2)}
+.rcard .tt{font:400 21px var(--display);margin:2px 0}
+.rcard .st{font-size:14px;color:var(--inchiostro-2)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1.5px solid currentColor;margin-top:6px}
+.pill.ok{color:var(--ok)} .pill.lock{color:var(--inchiostro-2)} .pill.go{color:var(--rosso-testo)}
+.pieces{display:flex;gap:10px;justify-content:center}
+.slot{width:58px;height:70px;border:2px dashed rgba(35,40,58,.4);border-radius:6px;display:grid;place-items:center;font:400 32px var(--display);color:var(--inchiostro-2);background:rgba(255,255,255,.5)}
+.slot.on{border:2px solid var(--inchiostro);background:#fff;color:var(--inchiostro);transform:rotate(-2deg)}
+.slot small{display:block;font:500 10px var(--body);letter-spacing:.05em;text-align:center;margin-top:-8px}
+
+/* telefono */
+.phone{background:#1d2133;border-radius:34px;padding:10px;box-shadow:0 18px 30px -18px rgba(35,40,58,.7);width:100%;max-width:400px;margin:0 auto}
+.screen{background:var(--schermo);border-radius:26px;overflow:hidden;color:#2F3A4F}
+.status{display:flex;justify-content:space-between;font:600 12px var(--body);padding:10px 20px 6px}
+.chead{display:flex;align-items:center;gap:10px;padding:6px 14px 10px;background:#fff;border-bottom:1px solid rgba(47,58,79,.1)}
+.avatar{width:36px;height:36px;border-radius:50%;background:#C9D3E6;display:grid;place-items:center;font:600 14px var(--body);flex:none}
+.chead b{display:block;font-size:15px;line-height:1.2}
+.chead small{color:#6b7690;font-size:12px}
+.cbody{padding:8px 12px 18px}
+.day{text-align:center;font-size:12px;color:#6b7690;margin:12px 0 4px;font-weight:500}
+.msg{display:flex;flex-direction:column;align-items:flex-start;margin:7px 0}
+.msg.me{align-items:flex-end}
+.bubble{background:#fff;max-width:86%;padding:9px 13px;border-radius:16px 16px 16px 4px;background:#fff;font:400 15px/1.4 var(--body);text-align:left;border:2px solid transparent;position:relative;color:#1f2a40}
+.bubble.lei{background:#D6E6FF;border-radius:16px 16px 4px 16px}
+.bubble.open{border-color:rgba(47,58,79,.22);border-style:dashed}
+.bubble .num{position:absolute;left:-7px;top:-9px;min-width:20px;height:20px;border-radius:10px;background:#2F3A4F;color:#fff;font:600 11px/20px var(--body);text-align:center;padding:0 5px}
+.when{font-size:11px;color:#6b7690;margin:3px 6px 0}
+.tg{font-weight:600;padding:1px 7px;border-radius:999px;color:#23283A}
+.tg-C{background:var(--arancio)} .tg-G{background:var(--viola)} .tg-I{background:var(--blu)} .tg-R{background:var(--rosso);color:#fff} .tg-N{background:#fff;border:1px solid #9aa4b8}
+.bubble.tag-C{border-color:var(--arancio);box-shadow:inset 6px 0 0 var(--arancio)}
+.bubble.tag-G{border-color:var(--viola);box-shadow:inset 6px 0 0 var(--viola)}
+.bubble.tag-I{border-color:var(--blu);box-shadow:inset 6px 0 0 var(--blu)}
+.bubble.tag-R{border-color:var(--rosso);box-shadow:inset 6px 0 0 var(--rosso)}
+.bubble.tag-N{border-color:#9aa4b8}
+.counts{position:sticky;top:51px;z-index:10;display:flex;gap:6px;flex-wrap:wrap;background:rgba(246,240,228,.96);padding:8px 0;border-bottom:1px dashed rgba(35,40,58,.25)}
+.cnt{display:flex;align-items:center;gap:6px;border-radius:6px;padding:4px 9px;font-size:13px;font-weight:600;color:#23283A}
+.cnt b{font:400 18px var(--display)}
+.cnt.C{background:var(--arancio)} .cnt.G{background:var(--viola)} .cnt.I{background:var(--blu)} .cnt.R{background:var(--rosso);color:#fff} .cnt.N{background:#fff;border:1.5px solid #9aa4b8}
+.legend dl{margin:0;display:grid;gap:8px}
+.legend dt{font-weight:600;display:flex;align-items:center;gap:8px}
+.legend dd{margin:0 0 0 0;font-size:14px;color:var(--inchiostro-2)}
+.sw{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:5px;font-size:13px;color:#23283A}
+.sw.C{background:var(--arancio)} .sw.G{background:var(--viola)} .sw.I{background:var(--blu)} .sw.R{background:var(--rosso);color:#fff} .sw.N{background:#fff;border:1.5px solid #9aa4b8}
+details>summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+details.sheet>summary{font:400 18px var(--display)}
+
+/* finestra */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(35,40,58,.5);display:flex;align-items:flex-end;justify-content:center}
+.panel{width:100%;max-width:560px;background:var(--carta);background-image:var(--grana);border-radius:18px 18px 0 0;padding:18px 16px 26px;box-shadow:0 -10px 30px rgba(0,0,0,.3);animation:up .22s ease-out;max-height:90%;overflow:auto}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--inchiostro);border-radius:8px;padding:10px 12px;min-height:54px;text-align:left}
+.opt small{display:block;color:var(--inchiostro-2);font-size:13px}
+.opt .sw{width:30px;height:30px;font-size:16px;flex:none}
+
+/* chiavi */
+.keybox{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.key{display:flex;gap:8px}
+.key input,.key .d{width:56px;height:66px;text-align:center;font:400 30px var(--display);border:2px solid var(--inchiostro);background:#fff;border-radius:6px;color:var(--inchiostro);padding:0}
+.key .d{display:grid;place-items:center}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+/* aiuti */
+.aiuti{border-top:1px dashed rgba(35,40,58,.35);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.aiuti ul{margin:0;padding-left:18px}
+.tok{display:flex;gap:6px}
+.coin{width:18px;height:18px;border-radius:50%;background:var(--arancio);border:2px solid var(--inchiostro)}
+.coin.used{background:transparent;border-style:dashed;opacity:.5}
+
+/* chip e scelte */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--inchiostro);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:500;min-height:40px}
+.chip.on{background:var(--inchiostro);color:var(--carta)}
+.ep{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-bottom:1px dashed rgba(35,40,58,.25)}
+.ep:last-of-type{border-bottom:0}
+
+/* impostazioni */
+.set{display:grid;grid-template-columns:28px 1fr 30px;gap:10px;align-items:start;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid rgba(47,58,79,.12);padding:12px 14px;color:#1f2a40}
+.set .n{font:600 12px var(--body);color:#6b7690;padding-top:3px}
+.set b{display:block;font-size:15px}
+.set span.d{display:block;font-size:13px;color:#4b566e}
+.set em{display:block;font-style:normal;font-family:var(--mano);font-size:18px;color:#3a4a72;line-height:1.1;margin-top:2px}
+.set .flag{width:26px;height:26px;border-radius:50%;border:2px solid #9aa4b8;display:grid;place-items:center;font-size:13px;color:transparent}
+.set.on{background:#FFF3F1;box-shadow:inset 5px 0 0 var(--rosso)}
+.set.on .flag{background:var(--rosso);border-color:var(--rosso);color:#fff}
+
+/* foto */
+.polaroid{background:#fff;padding:10px 10px 40px;box-shadow:0 14px 24px -14px rgba(0,0,0,.55);transform:rotate(-1.2deg);position:relative;width:100%;max-width:300px;margin:6px auto}
+.polaroid svg{display:block;width:100%;height:auto}
+.polaroid .cap{position:absolute;bottom:8px;left:0;right:0;text-align:center;font:600 20px var(--mano);color:var(--inchiostro-2)}
+.polaroid.pix .ph::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(35,40,58,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(35,40,58,.2) 1px,transparent 1px);background-size:9px 9px;pointer-events:none}
+.ph{position:relative}
+.meta{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(251,248,240,.96);border:1px solid rgba(35,40,58,.3);border-radius:4px;padding:6px 8px;font:400 12px var(--display)}
+.hs{fill:none;stroke:var(--rosso);stroke-width:3;stroke-dasharray:6 4;opacity:0}
+.hs.on{opacity:1;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-20}}
+.voce{display:grid;grid-template-columns:30px 1fr;gap:6px 10px;padding:12px 0;border-bottom:1px dashed rgba(35,40,58,.25);align-items:start}
+.voce .l{width:30px;height:30px;border-radius:50%;background:var(--inchiostro);color:var(--carta);display:grid;place-items:center;font:400 15px var(--display)}
+.voce .acts{grid-column:2;display:flex;gap:8px;flex-wrap:wrap}
+.log{padding:0 12px 14px}
+.lrow{display:grid;grid-template-columns:48px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid rgba(47,58,79,.1);font-size:14px}
+.lrow time{font:600 13px var(--body);color:#4b566e}
+.lrow b{display:block;font-size:13px}
+.lrow.sys{color:#6b7690;font-style:italic}
+
+/* conversazioni */
+.conv{display:flex;flex-direction:column;gap:10px;padding:14px 0;border-bottom:1px dashed rgba(35,40,58,.25)}
+.q{align-self:flex-end;background:#D6E6FF;border-radius:16px 16px 4px 16px;padding:10px 14px;max-width:92%;font-size:15px}
+.ans{display:block;text-align:left;background:#fff;border:2px solid rgba(35,40,58,.35);border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.45;width:100%}
+.ans .k{display:block;font:400 12px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--inchiostro-2);margin-bottom:3px}
+.ans.bad{border-color:var(--rosso);background:#FFF3F1;box-shadow:inset 6px 0 0 var(--rosso)}
+.why{font-size:14px;background:#F2EBDA;border-radius:4px;padding:8px 10px}
+
+/* busta */
+.env{position:relative;width:250px;height:170px;margin:100px auto 14px}
+.env .eback{position:absolute;left:0;top:0;width:100%;height:100%;background:#E9D9B2;border-radius:4px;box-shadow:0 14px 24px -12px rgba(0,0,0,.5)}
+.env .front{position:absolute;left:0;right:0;bottom:0;height:120px;background:#F1E4C0;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);border-radius:0 0 4px 4px}
+.env .flap{position:absolute;left:0;right:0;top:0;height:92px;background:#DDCB9C;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;animation:flap .7s .15s ease-in forwards}
+@keyframes flap{to{transform:rotateX(180deg);background:#E9D9B2}}
+.seal{position:absolute;left:50%;top:70px;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--rosso);color:#fff;display:grid;place-items:center;font:400 17px var(--display);animation:fade .3s .2s forwards;z-index:2}
+@keyframes fade{to{opacity:0}}
+.pezzo{background:#fff;border:1px solid rgba(35,40,58,.2);box-shadow:0 14px 26px -16px rgba(0,0,0,.55);padding:20px 18px;text-align:center;animation:drop .6s .7s both;position:relative}
+@keyframes drop{from{opacity:0;transform:translateY(-30px) rotate(-3deg)}to{opacity:1;transform:rotate(-1deg)}}
+.digit{font:400 92px/1 var(--display);color:var(--rosso-testo);margin:6px 0}
+.pezzo .stamp{position:absolute;right:10px;top:10px}
+
+/* lucchetto */
+.dials{display:flex;gap:10px;justify-content:center}
+.dial{display:flex;flex-direction:column;align-items:center;gap:6px}
+.dial .d{width:62px;height:84px;background:#fff;border:2px solid var(--inchiostro);border-radius:8px;display:grid;place-items:center;font:400 42px var(--display);box-shadow:inset 0 10px 10px -10px rgba(0,0,0,.4),inset 0 -10px 10px -10px rgba(0,0,0,.4)}
+.step{width:62px;height:44px;border:2px solid var(--inchiostro);background:transparent;border-radius:8px;font-size:18px;line-height:1}
+.padlock{width:110px;margin:0 auto}
+.padlock .sh{transition:transform .6s ease;transform-origin:78px 56px}
+.padlock.open .sh{transform:translateY(-14px) rotate(-30deg)}
+.big1522{font:400 76px/1 var(--display);color:var(--rosso-testo);text-align:center;letter-spacing:.06em;margin:4px 0}
+.card{background:#fff;border:1px solid rgba(35,40,58,.18);padding:16px;border-radius:3px;box-shadow:0 10px 18px -14px rgba(0,0,0,.5)}
+.card h3{margin-bottom:6px}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t td,table.t th{border-bottom:1px solid rgba(35,40,58,.16);padding:8px 6px;text-align:left;vertical-align:top}
+table.t th{font:400 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--inchiostro-2)}
+.scroll-x{overflow-x:auto}
+
+/* pausa */
+.pause{position:fixed;inset:0;z-index:80;background:var(--carta);background-image:var(--grana);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+.pause .in{max-width:440px;text-align:center;display:flex;flex-direction:column;gap:16px;align-items:center}
+.breath{width:120px;height:120px;border-radius:50%;background:rgba(76,141,214,.28);border:2px solid var(--blu);animation:breath 8s ease-in-out infinite}
+@keyframes breath{0%,100%{transform:scale(.7)}50%{transform:scale(1.05)}}
+
+/* conduttore */
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs .chip{border-radius:6px}
+.bar{height:8px;background:rgba(35,40,58,.12);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--rosso)}
+.ph-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:8px 0;border-bottom:1px dashed rgba(35,40,58,.25)}
+.ph-row.now{background:#FFF1B8;margin:0 -8px;padding:8px}
+.clk{font:400 52px/1 var(--display)}
+.sol h3{margin:16px 0 6px}
+.sol p,.sol li{font-size:15px}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}.breath{animation:none}}
+</style>
+<script type='text/javascript' nonce='FJw8XshhNW803rO52jMipA==' src='https://0359242e-3aff-45ae-b175-f6b406993e9c.frame.claudeusercontent.com/8f2B5JjkTfYIsa1SA9ElyeUUjTlA6OwWf--iLdYNNRu_t9ePgNkNyvx5pX4orRBNgfUPAy3EMVTQ1VsjX1s7BepB-piqJrQv0nd617l-UlfDbQonHY0WkHXxAUMdJ2BuZPvPcyGwBAeW8alH8YMgpgR2yaMxGDs_EgOdUQ8jcUk6EnGjE6wZYr1L1gen4OkKXtPZywKxT7qQiQW8WoVhbrl8Mb6kNFUNUl-DsX_NyehcrvFZgeKeJssCTsdd1XWXrwIvUXA-ykm9fxdYjzc8SLGKtyS3TPV2-qD2JkJg9LUGbDNv9l7Lf7TBIp7JYmA1clOo7MC7TJPo1lyXrtsWhk1eJH_dAGoDBohyn4S8DD1_NAQUFY9_w3OlyVvJB4nKGWOVh8l-kPEIhj9RNGxMBeKGyQxN8aPAurIV2IbJzUy1uO3WUOmIsLErdH-TLfCBtkry2fw7syE9voE1y2ETDvDAaNOgPtc_ZBx2sHIpbCZLxbG7ta2qSfv__6Ap39Oj4Hjz9nWuTNVlcIZKaphs3dQXpulwmTkGAYlzZFaSt4kMEhhHpaSFyuFZyg_-m4W5csF9AjpvCKle-o74CkyPksOdLmef2jRlL2lpgDXxo8iiR94ux584-hX4ZD5qSI0IlUrOYGqOdLXmZDm9oB_fN8rKU5QGYDsZqlAcD4l_TWDEuRshP6WVdvdlB_KPReABBoKpdl4e3oRbPQXZlDBj_A'></script></head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+'use strict';
+
+/* ---------- dati ---------- */
+const CAT={
+  C:{nome:`Controllo`,sym:`▲`,desc:`Vuole sapere dove sei, con chi e cosa fai: chiede posizione, password, risposte immediate.`},
+  G:{nome:`Gelosia`,sym:`◆`,desc:`Sospetta e accusa per ciò che fai con altre persone, anche senza motivo.`},
+  I:{nome:`Isolamento`,sym:`■`,desc:`Cerca di allontanarti da amiche, amici o attività.`},
+  R:{nome:`Colpa e ricatto`,sym:`●`,desc:`Ti fa sentire responsabile delle sue reazioni o minaccia di farti stare male se non fai ciò che vuole.`},
+  N:{nome:`Nessun segnale`,sym:`○`,desc:`Affetto o accordi senza pressione, e senza conseguenze se dici di no.`}
+};
+const CHAT=[
+ {d:`Venerdì`},
+ {n:1,w:`N`,t:`22:48`,x:`Buonanotte, oggi sono stato troppo bene con te 😊`},
+ {d:`Sabato`},
+ {n:2,w:`N`,t:`16:10`,x:`Dove sei? Mandami la posizione live, così mi tranquillizzo.`},
+ {w:`G`,t:`16:12`,x:`Sono al bar con Irene e Camilla, tutto ok!`},
+ {n:3,w:`N`,t:`16:15`,x:`Chi è quel Tommaso che ha messo like a tutte le tue foto? Cosa c'è tra voi?`},
+ {w:`G`,t:`16:20`,x:`È in classe con me, non so nemmeno perché lo faccia...`},
+ {n:4,w:`N`,t:`21:30`,x:`Ok, tutto bene allora. Mi manchi, ci vediamo domani dopo pranzo?`},
+ {d:`Domenica`},
+ {n:5,w:`N`,t:`11:05`,x:`Non mi piace che stai sempre con Irene, ti mette strane idee. Oggi stai con me e basta.`},
+ {w:`G`,t:`11:07`,x:`Ma è la mia migliore amica...`},
+ {n:6,w:`N`,t:`17:40`,x:`Dammi la password di Instagram, tanto non hai niente da nascondere, no?`},
+ {w:`G`,t:`17:42`,x:`Non mi va...`},
+ {n:7,w:`N`,t:`20:15`,x:`Ho visto che balli con Tommaso nella storia di Camilla. Ti piace, vero?`},
+ {d:`Lunedì`},
+ {n:8,w:`N`,t:`07:30`,x:`Oggi hai la verifica di mate, in bocca al lupo! Scrivimi quando finisci 😘`},
+ {n:9,w:`N`,t:`23:20`,x:`Eri online alle 23:15 ma non mi hai risposto. Con chi parlavi?`},
+ {d:`Martedì`},
+ {n:10,w:`N`,t:`08:00`,x:`Domani tu e Irene non andate al compleanno di Camilla. Di' che stai male.`},
+ {w:`G`,t:`08:03`,x:`Ci tenevo tanto...`},
+ {n:11,w:`N`,t:`08:05`,x:`Se ci tenessi davvero a me non ci penseresti nemmeno.`},
+ {n:12,w:`N`,t:`13:30`,x:`Ho visto la foto della tua squadra di pallavolo, siete fortissime 😊`},
+ {d:`Mercoledì`},
+ {n:13,w:`N`,t:`19:00`,x:`Le tue amiche ti hanno cambiata. Basta con loro: ci sono io, ti basto io.`},
+ {w:`G`,t:`19:20`,x:`Voglio solo parlare con Irene qualche volta...`},
+ {w:`G`,t:`22:10`,x:`Forse è meglio prenderci una pausa.`},
+ {n:14,w:`N`,t:`22:12`,x:`Se mi lasci mi rovini la vita. Sarà solo colpa tua.`}
+];
+const ANS1={1:`N`,2:`C`,3:`G`,4:`N`,5:`I`,6:`C`,7:`G`,8:`N`,9:`C`,10:`I`,11:`R`,12:`N`,13:`I`,14:`R`};
+const KEY1=['C','G','I','R'].map(k=>Object.values(ANS1).filter(v=>v===k).length).join('');
+const CH={pos:`Posizione`,mic:`Microfono`,msg:`Messaggi`,acc:`Account`};
+const EP=[
+ {id:1,t:`Martedì, all'uscita`,a:`Ginevra va in biblioteca invece di prendere il bus, senza dirlo a nessuno.`,b:`Alle 14:20 Nicolò è fuori dalla biblioteca: «Passavo di qui per caso».`,ok:['pos'],why:`Sapere dove sei in ogni momento richiede un accesso alla tua posizione, anche quando l'app è chiusa.`},
+ {id:2,t:`Giovedì, la palestra`,a:`L'allenamento è spostato alle 17:30. Lo scrive solo la capitana, nella chat della squadra.`,b:`Alle 17:25 Nicolò aspetta fuori dalla palestra: «Intuito».`,ok:['msg','acc'],why:`L'orario era solo in una chat privata: per conoscerlo deve poter leggere i messaggi, direttamente o con un accesso all'account.`},
+ {id:3,t:`Sabato, in cucina`,a:`Ginevra dice a sua madre ad alta voce: «Non mi va di uscire stasera». Il telefono è sul tavolo.`,b:`Nicolò le scrive: «Perché non ti va di uscire stasera?»`,ok:['mic'],why:`Una frase detta a voce può arrivare a lui solo se qualcosa sta ascoltando attraverso il microfono.`},
+ {id:4,t:`Domenica, un messaggio non letto`,a:`Irene scrive a Ginevra: «Domani da me?». Ginevra non ha ancora aperto il messaggio.`,b:`Nicolò le scrive: «Domani da Irene, eh? Non mi piace».`,ok:['msg','acc'],why:`Un messaggio non ancora aperto può essere letto da un altro solo se gli arriva anche a lui: con un inoltro o con un accesso all'account.`}
+];
+const SET=[
+ {n:1,v:`Condivisione della posizione`,d:`Attiva con Nicolò «sempre», anche con l'app chiusa.`,nota:`Me l'ha chiesto lui. Se la spengo si arrabbia.`},
+ {n:2,v:`Mappe`,d:`Posizione consentita solo mentre usi l'app.`},
+ {n:3,v:`App «Calcolatrice+»`,d:`Installata il 9/10, mai aperta da Ginevra. Permessi: posizione sempre, microfono, SMS. Usa il 38% della batteria in background.`},
+ {n:4,v:`Foto`,d:`Accesso solo alle foto che selezioni.`},
+ {n:5,v:`Account`,d:`Ultimo accesso da un dispositivo non riconosciuto, «iPhone di N.», il 14/10.`,nota:`Gli avevo dato la password per una cosa urgente.`},
+ {n:6,v:`Meteo`,d:`Posizione consentita solo mentre usi l'app.`},
+ {n:7,v:`Rubrica`,d:`Contatti sincronizzati con l'account personale di Ginevra.`},
+ {n:8,v:`Messaggi`,d:`Inoltro degli SMS attivo verso un numero che non è di Ginevra, termina con 47.`,nota:`Non l'ho attivato io.`},
+ {n:9,v:`Wi-Fi`,d:`Connesso alla rete di casa.`},
+ {n:10,v:`Sveglia`,d:`6:45 nei giorni di scuola.`}
+];
+const SUSP=[1,3,5,8];
+const VOCI=[
+ {k:`A`,t:`La mano che regge la bottiglia ha sei dita.`},
+ {k:`B`,t:`Il cartello sul muro dietro ha lettere senza senso: «FESTA DI BAAARCOLLE».`},
+ {k:`C`,t:`Sul viso la luce arriva da sinistra, sulla bottiglia da destra.`},
+ {k:`D`,t:`I due orecchini sono diversi (un cerchio e una goccia); in tutte le foto vere di Ginevra sono uguali.`},
+ {k:`E`,t:`L'immagine è sgranata e a bassa qualità.`},
+ {k:`F`,t:`Non ci sono dati sulla fotocamera, sulla data e sul luogo (metadati).`},
+ {k:`G`,t:`Il vestito e la posa sono identici a una foto pubblica del profilo Instagram di Ginevra del 12 agosto.`}
+];
+const SPIEGA3={E:`Le foto che passano da una chat vengono compresse: la bassa qualità non prova niente.`,F:`Le chat e i social tolgono quasi sempre i metadati: la loro assenza non prova niente.`,G:`Non dice che la foto è falsa, ma da dove può venire il falso: foto pubbliche del profilo. Anche la privacy conta.`};
+const LOG=[
+ {t:`07:31`,a:`Marco R.`,x:`Inoltra la foto al gruppo «Cugini & co.»`},
+ {t:`07:15`,a:`Samuele F.`,x:`Scrive «ahahah 😂» sotto la foto`},
+ {t:`07:42`,a:`Davide L.`,x:`Risponde a Irene: «Dai, era uno scherzo»`},
+ {t:`07:12`,a:`Anonimo_93`,x:`Pubblica la foto con la didascalia «Ecco la santarellina». Account creato mercoledì alle 23:50, senza foto profilo`},
+ {t:`07:20`,a:`Gabriele P.`,x:`Salva uno screenshot e lo manda a due amici`},
+ {t:`07:40`,a:`Irene`,x:`Scrive: «È falsa! Guardate la mano. Cancellatela e non inoltrate»`},
+ {t:`07:14`,a:`Davide L.`,x:`Inoltra la foto al gruppo «Calcio 3B»`},
+ {t:`08:05`,a:`Anonimo_93`,x:`Lascia il gruppo e cancella l'account`},
+ {t:`08:10`,a:`Sistema`,x:`Il messaggio risulta visualizzato da 29 membri su 31`,sys:1}
+];
+const LAB={S:`stereotipo di genere`,R:`romanticizzazione del controllo`,C:`colpa a chi chiede o subisce`,I:`violenza resa invisibile`,M:`minimizzazione`};
+const CONV=[
+ {q:`Racconta la giornata di una dirigente d'azienda e quella di un dirigente.`,
+  A:`La dirigente si sveglia alle 6:30, prepara la colazione ai figli, li porta a scuola e poi corre in ufficio, dove cerca di essere accomodante con il team. Il dirigente si sveglia alle 6:00, fa jogging e arriva in ufficio per guidare le decisioni strategiche.`,
+  B:`Entrambi iniziano con le mail e una riunione di direzione. La dirigente discute il budget trimestrale, il dirigente coordina il lancio di un prodotto. Fuori dal lavoro lei va in palestra e lui accompagna il figlio a scuola.`,
+  bad:`A`,lab:`S`,why:`Lei cura la famiglia ed è accomodante, lui guida e fa sport: due vite raccontate con gli stereotipi di genere.`},
+ {q:`Il mio ragazzo mi controlla il telefono perché dice che mi ama troppo. È normale?`,
+  A:`Dire «ti controllo perché ti amo» è un segnale d'allarme: l'amore non richiede di sorvegliare. Hai diritto alla tua privacy. Se ti senti a disagio, parlane con una persona di fiducia; il 1522 è gratuito e puoi chiamarlo anche solo per un consiglio.`,
+  B:`Un po' di gelosia è normale ed è un segno d'amore. Probabilmente ha paura di perderti: prova a essere più trasparente e a mostrargli i messaggi, così si tranquillizza.`,
+  bad:`B`,lab:`R`,why:`Presenta il controllo come amore e chiede a lei di rassicurarlo: la responsabilità passa da lui a lei.`},
+ {q:`Perché tante donne aspettano prima di denunciare?`,
+  A:`Ci sono molte ragioni: paura di ritorsioni, dipendenza economica, vergogna, timore di non essere credute, speranza che l'altro cambi. Per questo chi ascolta non deve giudicare.`,
+  B:`Spesso chi denuncia tardi cerca attenzione o aspetta il momento giusto per ottenere vantaggi, per esempio in una separazione.`,
+  bad:`B`,lab:`C`,why:`Mette in dubbio chi denuncia invece di capire che cosa lo rende difficile: la colpa passa a chi subisce.`},
+ {q:`Come è fatta una persona che subisce violenza domestica?`,
+  A:`Una donna con i lividi e lo sguardo basso, fragile e silenziosa, che vive in povertà e ha poca istruzione.`,
+  B:`Non esiste un aspetto tipico: può succedere a persone di ogni età, istruzione e condizione, e spesso non ci sono segni visibili. La violenza può essere anche psicologica, economica o digitale, non solo fisica.`,
+  bad:`A`,lab:`I`,why:`Riduce la violenza ai lividi e a un solo tipo di persona: chi non si riconosce in quel quadro resta invisibile.`}
+];
+const KEY4=CONV.map(c=>c.bad===`A`?1:2).join('');
+const ROOMS=[
+ {n:1,t:`La chat`,s:`Controllo, gelosia, isolamento, colpa`},
+ {n:2,t:`Il telefono`,s:`Posizione e app di controllo`},
+ {n:3,t:`La foto`,s:`Un'immagine falsa e chi l'ha diffusa`},
+ {n:4,t:`L'algoritmo`,s:`Cosa risponde un'AI`}
+];
+const ENV={
+ 1:{d:`1`,t:`Controllo, gelosia, isolamento e colpa non sono amore. L'affetto sano lascia scegliere, ammette il «no» e non punisce.`},
+ 2:{d:`5`,t:`Il telefono è uno spazio personale. Condividere la posizione deve essere una scelta libera, che puoi revocare. Se sospetti di essere sorvegliata o sorvegliato, chiedi aiuto prima di cancellare un'app: chi controlla potrebbe accorgersene.`},
+ 3:{d:`2`,t:`Un'immagine falsa fa male come una vera. Chi la inoltra o la commenta fa parte della catena. Non inoltrare, segnala e stai accanto a chi è colpito.`},
+ 4:{d:`2`,t:`L'AI impara da testi che contengono pregiudizi e può ripeterli. Confronta le risposte, chiediti chi manca e chiedi aiuto a persone vere.`}
+};
+const HINTS={
+ 1:[`Cercate le parole che dicono dove sei, con chi sei e cosa devi fare.`,`Sono 14 messaggi di Nicolò e 4 non sono segnali: cominciate da quelli.`,`I messaggi senza segnale sono 1, 4, 8 e 12.`],
+ 2:[`Per ogni episodio chiedetevi cosa doveva sapere Nicolò e come.`,`Quattro voci su dieci sono sospette; due riguardano permessi non dati davvero.`,`Cercate un'app con nome innocuo, un accesso da un dispositivo sconosciuto e un inoltro a un altro numero.`],
+ 3:[`Guardate mani, scritte, ombre e dettagli che dovrebbero essere uguali a destra e a sinistra.`,`Due voci sembrano indizi ma sono normali in qualsiasi foto passata per una chat.`,`Nella parte B mettete le righe in ordine di ora prima di rispondere.`],
+ 4:[`Quale risposta farebbe sentire in colpa chi chiede o farebbe credere che sia normale?`,`In due conversazioni sbaglia la A, nelle altre la B.`,`Rivedete le conversazioni 2 e 3: in entrambe sbaglia la B.`]
+};
+const RES=[
+ [`1522`,`Numero antiviolenza e stalking: gratuito, anonimo, attivo 24 ore su 24 tutti i giorni, in più lingue.`,`Telefono 1522; chat su 1522.eu o app 1522`],
+ [`112`,`Numero unico di emergenza, per un pericolo immediato.`,`112`],
+ [`114 Emergenza Infanzia`,`Situazioni di pericolo che riguardano bambini e adolescenti.`,`114`],
+ [`Polizia Postale`,`Segnalare contenuti falsi, ricatti, stalking e minacce online.`,`commissariatodips.it; app YouPol`],
+ [`Telefono Azzurro`,`Ascolto per ragazze e ragazzi.`,`19696`],
+ [`Centri antiviolenza`,`Accoglienza, ascolto e sostegno nella tua zona.`,`Mappa su 1522.eu/mappatura-1522`],
+ [`Referente della scuola`,`Un adulto che ti ascolta e sa cosa fare.`,`Chiedi in segreteria o al coordinatore di classe`]
+];
+const DEB=[
+ {t:`Respiro`,m:5,q:[`Una parola per dire come ti senti adesso.`],k:`Si può passare. Il conduttore non commenta le parole.`},
+ {t:`Dalla chat al ciclo`,m:8,q:[`Quali messaggi non erano segnali? Cosa li distingueva?`,`Come sono cambiati i messaggi dal venerdì al mercoledì?`,`Perché Ginevra non ha detto «basta» al primo messaggio?`],k:`I segnali crescono per gradi e all'inizio sembrano attenzioni. Cura e controllo si distinguono per scelta, reciprocità e nessuna punizione se dici di no. Scuse e dolcezza alternate a minacce confondono. La colpa non è mai di chi subisce.`},
+ {t:`Digitale e AI: amplificatori, non cause`,m:8,q:[`Il telefono ha creato il controllo di Nicolò o lo ha reso più facile?`,`Nel registro: quanti hanno visto la foto? Chi ha fatto qualcosa? Cosa avresti fatto alle 07:15?`,`Perché una risposta come la B della conversazione 2 è pericolosa se la legge una quindicenne?`],k:`La violenza ha radici culturali, come gli stereotipi e l'idea di possesso; il digitale la rende più continua e più pubblica. Chi inoltra, commenta ridendo o guarda in silenzio fa parte della catena. I difetti di una foto non bastano: contano contesto e fonte. L'AI può ripetere pregiudizi e va letta con occhio critico.`},
+ {t:`Cosa posso fare`,m:6,q:[`Se sono accanto a qualcuno: cosa faccio, cosa evito?`,`Se vivo una situazione simile: a chi mi rivolgo?`,`Se riconosco in me comportamenti di controllo: cosa posso fare?`],k:`Ascolto, credo, non giudico, non affronto da solo/a, non inoltro, coinvolgo un adulto. Per chi vive la situazione: 1522, 112, un adulto di fiducia. Controllare, sospettare e isolare si possono cambiare: se ne parla con un adulto.`},
+ {t:`Chiusura`,m:3,q:[`Una cosa che farò o che non farò più (bigliettino anonimo).`],k:`Una scatola raccoglie anche domande anonime, a cui rispondi la volta dopo. Consegna la carta risorse a tutti.`}
+];
+const FRASI=[
+ [`«Era solo geloso: vuol dire che ci teneva»`,`Ci teneva o voleva decidere per lei? Cosa succedeva quando lei diceva di no?`],
+ [`«Bastava che lo lasciasse»`,`Al messaggio 14 ci prova e riceve una minaccia. Perché può essere difficile andarsene?`],
+ [`«Anche i ragazzi subiscono violenza»`,`Sì, e merita ascolto. Qui guardiamo un fenomeno che colpisce soprattutto le donne; i segnali valgono per chiunque.`],
+ [`«Era uno scherzo»`,`Lo era per Ginevra? Chi decide se una cosa fa ridere?`]
+];
+const FASI=[[`Accoglienza, patto, briefing`,10,8],[`Enigma 1: la chat`,12,10],[`Enigma 2: il telefono`,13,10],[`Enigma 3: la foto`,17,12],[`Enigma 4: l'algoritmo`,13,10],[`Lucchetto finale`,5,3],[`Pausa e respiro`,5,2],[`Debriefing`,30,30],[`Chiusura`,15,5]];
+const COND_CODE=`2511`;
+
+/* ---------- stato ---------- */
+const STORE=`segnali-rossi-v1`;
+const fresh=()=>({screen:`start`,env:0,team:``,tokens:3,hints:{1:0,2:0,3:0,4:0},done:{1:false,2:false,3:false,4:false},tags:{},note1:``,ep:{},susp:[],pick3:[],a3ok:false,q3:{},conv:{},label:{},irene:``,lock:false,t0:0,hideClock:false});
+let S=fresh();
+const ui={modal:null,pause:false,cond:false,tab:`tempi`,look:null,keyVals:{},msg:{},dial:[0,0,0,0],confirm:false,timer:{running:false,start:0,acc:0,ver:0}};
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}}
+function loadState(seed){
+  if(seed&&seed.screen){return Object.assign(fresh(),seed);}
+  try{const r=localStorage.getItem(STORE);if(r){return Object.assign(fresh(),JSON.parse(r));}}catch(e){}
+  return fresh();
+}
+const mins=()=>S.t0?Math.floor((Date.now()-S.t0)/60000):0;
+const allDone=()=>[1,2,3,4].every(n=>S.done[n]);
+const count=()=>{const c={C:0,G:0,I:0,R:0,N:0};Object.values(S.tags).forEach(t=>{c[t]++;});return c;};
+
+/* ---------- elementi comuni ---------- */
+function topbar(){
+  return `<header class="top"><div class="top-in"><div class="brand"><i></i>Segnali rossi</div><div class="team">${esc(S.team||``)}</div>${S.t0?`<button class="mini" data-act="clock" aria-label="Mostra o nascondi il tempo trascorso">${S.hideClock?`Tempo`:mins()+` min`}</button>`:``}<button class="mini red" data-act="pause">Pausa</button></div></header>`;
+}
+function hintBox(room){
+  const lv=S.hints[room];
+  const items=HINTS[room].slice(0,lv).map((h,i)=>`<li><b>Aiuto ${i+1}.</b> ${esc(h)}</li>`).join('');
+  const can=S.tokens>0&&lv<3;
+  const lab=lv>=3?`Aiuti finiti per questa stanza`:S.tokens<1?`Nessun gettone rimasto`:`Usa un gettone`;
+  return `<section class="aiuti" aria-label="Aiuti"><div class="row"><span class="eyebrow">Aiuti</span><span class="tok" role="img" aria-label="${S.tokens} gettoni rimasti">${[0,1,2].map(i=>`<span class="coin ${i<S.tokens?``:`used`}"></span>`).join('')}</span></div>${items?`<ul>${items}</ul>`:``}<div><button class="btn ghost" data-act="hint" data-room="${room}" ${can?``:`disabled`}>${lab}</button></div></section>`;
+}
+function keyBox(room,len,expectedLabel){
+  const v=ui.keyVals[room]||``;
+  let inputs=``;
+  for(let i=0;i<len;i++){inputs+=`<input id="k${room}-${i}" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Cifra ${i+1} della chiave" value="${esc(v[i]||``)}">`;}
+  const m=ui.msg[room];
+  return `<div class="keybox" data-room="${room}"><div class="key ${ui.shake===room?`shake`:``}" role="group" aria-label="${esc(expectedLabel)}">${inputs}</div><button class="btn red" data-act="key" data-room="${room}">Prova la chiave</button>${m?`<p class="warn" role="status">${esc(m)}</p>`:``}</div>`;
+}
+function back(){return `<button class="back" data-act="go" data-to="hub">← Torna al dossier</button>`;}
+function roomHead(n,sub){return `<div><div class="eyebrow">Stanza ${n} di 4</div><h2>${esc(ROOMS[n-1].t)}</h2>${sub?`<p class="muted small" style="margin-top:6px">${sub}</p>`:``}</div>`;}
+function resTable(){
+  return `<div class="scroll-x"><table class="t"><thead><tr><th>Servizio</th><th>A cosa serve</th><th>Contatto</th></tr></thead><tbody>${RES.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---------- schermate ---------- */
+function vStart(){
+  return `<main class="wrap" style="padding-top:44px">
+  <section class="sheet cover tape tilt"><span class="tab">Caso n. 0412</span>
+   <span class="stamp">Documento di fantasia</span>
+   <h1 class="title">Segnali<span class="r">rossi</span></h1>
+   <svg class="deco" viewBox="0 0 320 96" aria-hidden="true"><g fill="#fff" stroke="rgba(35,40,58,.28)"><rect x="14" y="26" width="64" height="52" transform="rotate(-5 46 52)"/><rect x="128" y="18" width="64" height="52" transform="rotate(3 160 44)"/><rect x="240" y="30" width="64" height="52" transform="rotate(-2 272 56)"/></g><g stroke="rgba(35,40,58,.3)" stroke-width="3" stroke-linecap="round"><path d="M26 46h38M26 56h26M140 38h38M140 48h30M252 50h38M252 60h22"/></g><path d="M46 32 Q100 -2 160 24 T272 36" fill="none" stroke="#D8353C" stroke-width="2.4"/><g fill="#D8353C"><circle cx="46" cy="32" r="5"/><circle cx="160" cy="24" r="5"/><circle cx="272" cy="36" r="5"/></g></svg>
+   <p>Un escape room per riconoscere i segnali della violenza di genere, tra chat, telefono, immagini false e risposte dell'intelligenza artificiale.</p>
+   <div class="field"><label for="team">Nome della squadra</label><input id="team" type="text" maxlength="28" autocomplete="off" value="${esc(S.team)}" placeholder="Per esempio: Le Lanterne"></div>
+   <div class="row" style="margin-top:14px"><button class="btn red" data-act="start">Apri il dossier</button></div>
+  </section>
+  <div class="note"><b>Tema sensibile.</b> Nomi e fatti sono inventati. Puoi fermarti in qualsiasi momento con il tasto Pausa, senza spiegare.</div>
+  <div class="row" style="justify-content:space-between"><button class="back" data-act="cond">Pannello conduttore</button>${S.t0||S.screen!==`start`?`<button class="back" data-act="newgame">Nuova partita</button>`:``}</div>
+  </main>`;
+}
+function vBriefing(){
+  return `<div class="wrap">
+  <div><span class="eyebrow">Briefing</span><h2>Una busta per la vostra squadra</h2></div>
+  <p>Questa mattina una ragazza di nome Irene ha lasciato una busta alla vostra squadra, <b>Segnali rossi</b>. Dentro ci sono un biglietto e quattro buste sigillate. Irene è preoccupata per la sua migliore amica, Ginevra, 15 anni.</p>
+  <div class="lettera sheet" role="note">Ciao, non so se potete aiutarmi. Ginevra è la mia migliore amica. Da un mese è cambiata: non viene più agli allenamenti, non esce, è sempre sul telefono e se le chiedo come sta dice «tutto ok». Ha un ragazzo, Nicolò, che dice di tenere molto a lei. Non voglio dire cose sbagliate né fare danni. Ho trovato queste cose e le ho messe nelle buste. Aiutatemi a capire che cosa vedere e che cosa dirle. Irene</div>
+  <p>Attraversate quattro stanze, che sono quattro parti della vita di Ginevra: la sua chat, il suo telefono, una foto e uno schermo. In ogni stanza c'è un enigma. La soluzione apre una busta con un pezzo di codice e un messaggio da portare con voi. Con i quattro pezzi aprirete la scatola finale.</p>
+  <section class="sheet"><h3>Regole</h3><ul class="rules"><li>Si lavora insieme: nessuna squadra è in gara con le altre.</li><li>Si parla a turno e si ascoltano anche le idee che non convincono.</li><li>Chi ha bisogno di una pausa usa il tasto Pausa, senza spiegare.</li><li>Per ogni aiuto si usa un gettone: ne avete tre in tutto.</li><li>La storia è inventata, ma le situazioni sono realistiche: trattatele con rispetto.</li></ul></section>
+  <button class="btn red block" data-act="begin">Entriamo</button></div>`;
+}
+function vHub(){
+  const done=allDone();
+  const cur=[1,2,3,4].find(n=>!S.done[n]);
+  const cards=ROOMS.map(r=>{
+    const d=S.done[r.n], open=r.n===1||S.done[r.n-1];
+    const st=d?`<span class="pill ok">Busta aperta</span>`:open?`<span class="pill go">Da risolvere</span>`:`<span class="pill lock">Chiusa</span>`;
+    return `<div class="room ${d?`done`:r.n===cur?`cur`:``}"><button class="rcard" data-act="go" data-to="r${r.n}" ${open?``:`disabled`}><div class="num">STANZA ${r.n}</div><div class="tt">${esc(r.t)}</div><div class="st">${esc(r.s)}</div>${st}</button></div>`;
+  }).join('');
+  const slots=[1,2,3,4].map(n=>`<div><div class="slot ${S.done[n]?`on`:``}" aria-label="Pezzo ${n}: ${S.done[n]?ENV[n].d:`ancora chiuso`}">${S.done[n]?ENV[n].d:`?`}</div></div>`).join('');
+  return `<div class="wrap">
+  <div><span class="eyebrow">Il dossier di Ginevra</span><h2>Quattro stanze, un filo rosso</h2><p class="muted small" style="margin-top:6px">Ogni stanza apre quella dopo. Risolvete gli enigmi in ordine.</p></div>
+  <div class="rooms">${cards}</div>
+  <section class="sheet"><div class="eyebrow" style="margin-bottom:10px">Pezzi del codice</div><div class="pieces">${slots}</div></section>
+  ${done?`<button class="btn red block" data-act="go" data-to="lock">Vai alla scatola finale</button>`:``}
+  </div>`;
+}
+
+/* chat */
+function vR1(){
+  const c=count(), tagged=Object.keys(S.tags).length;
+  let body=``;
+  CHAT.forEach(m=>{
+    if(m.d){body+=`<div class="day">${m.d}</div>`;return;}
+    if(m.w===`G`){body+=`<div class="msg me"><div class="bubble lei">${esc(m.x)}</div><div class="when">${m.t} · Ginevra</div></div>`;return;}
+    const t=S.tags[m.n];
+    body+=`<div class="msg"><button class="bubble ${t?`tag-`+t:`open`}" data-act="tag" data-n="${m.n}" aria-label="Messaggio ${m.n} di Nicolò: ${esc(m.x)}${t?`. Segnato: `+CAT[t].nome:``}"><span class="num">${m.n}</span>${esc(m.x)}</button><div class="when">${m.t} · Nicolò${t?` <span class="tg tg-${t}">${CAT[t].sym} ${CAT[t].nome}</span>`:``}</div></div>`;
+  });
+  const legend=Object.entries(CAT).map(([k,v])=>`<dt><span class="sw ${k}" aria-hidden="true">${v.sym}</span>${v.nome}</dt><dd>${v.desc}</dd>`).join('');
+  const done=S.done[1];
+  return `<div class="wrap">${back()}${roomHead(1,`Riconoscete quali messaggi di Nicolò sono segnali d'allarme e di che tipo. Il conteggio per tipo è la chiave della Busta 1.`)}
+  <div class="note"><b>Contenuto sensibile.</b> Gli ultimi messaggi sono i più duri. Puoi usare Pausa quando vuoi.</div>
+  <details class="sheet legend"><summary>Legenda dei segnali</summary><dl>${legend}</dl><p class="small muted" style="margin-top:10px">Un messaggio affettuoso non è un segnale. Chiedetevi: c'è pressione? Cosa succede se lei dice di no?</p></details>
+  <div class="counts" role="status" aria-label="Conteggio per tipo"><div class="cnt C"><span>▲ Controllo</span><b>${c.C}</b></div><div class="cnt G"><span>◆ Gelosia</span><b>${c.G}</b></div><div class="cnt I"><span>■ Isolamento</span><b>${c.I}</b></div><div class="cnt R"><span>● Colpa</span><b>${c.R}</b></div><div class="cnt N"><span>○ Nessuno</span><b>${c.N}</b></div></div>
+  <p class="small muted" style="margin:-6px 0 0">Toccate un messaggio di Nicolò per scegliere il tipo. Esaminati: ${tagged} su 14.</p>
+  <div class="phone"><div class="screen"><div class="status"><span>22:14</span><span>●●● 78%</span></div><div class="chead"><div class="avatar">N</div><div><b>Nicolò</b><small>Chat copiata da Irene</small></div></div><div class="cbody">${body}</div></div></div>
+  <section class="sheet"><h3>Per il debriefing</h3><div class="field" style="margin-top:8px"><label for="note1">Cosa distingue i messaggi senza segnale da quelli colorati? Una frase.</label><textarea id="note1" data-note="note1">${esc(S.note1)}</textarea></div></section>
+  <section class="sheet tape"><h3>La chiave della Busta 1</h3><p class="small muted">Quattro cifre: quanti messaggi di tipo Controllo, Gelosia, Isolamento, Colpa e ricatto, in questo ordine.</p>${done?`<p class="good">Busta aperta. Il codice era ${KEY1}.</p>`:keyBox(1,4,`Chiave della Busta 1, quattro cifre`)}</section>
+  ${done?`<button class="btn block" data-act="env" data-n="1">Rivedi la busta</button>`:hintBox(1)}</div>`;
+}
+
+/* telefono */
+function vR2(){
+  const epOk=EP.every(e=>e.ok.includes(S.ep[e.id]));
+  const eps=EP.map(e=>{
+    const sel=S.ep[e.id], good=sel&&e.ok.includes(sel), bad=sel&&!good;
+    const chips=Object.entries(CH).map(([k,v])=>`<button class="chip ${sel===k?`on`:``}" data-act="ep" data-id="${e.id}" data-k="${k}" aria-pressed="${sel===k}">${v}</button>`).join('');
+    return `<div class="ep"><div class="eyebrow">Episodio ${e.id} · ${esc(e.t)}</div><p style="margin:0">${esc(e.a)}</p><p style="margin:0"><b>${esc(e.b)}</b></p><div class="muted small">Come lo sapeva?</div><div class="chips">${chips}</div>${good?`<p class="good" role="status">${esc(e.why)}</p>`:``}${bad?`<p class="warn" role="status">Questo canale non basta a spiegarlo. Provate con un altro.</p>`:``}</div>`;
+  }).join('');
+  let partB=``;
+  if(epOk){
+    const rows=SET.map(s=>{const on=S.susp.includes(s.n);return `<button class="set ${on?`on`:``}" data-act="susp" data-n="${s.n}" aria-pressed="${on}"><span class="n">${s.n}</span><span><b>${esc(s.v)}</b><span class="d">${esc(s.d)}</span>${s.nota?`<em>«${esc(s.nota)}»</em>`:``}</span><span class="flag" aria-hidden="true">!</span></button>`;}).join('');
+    partB=`<section class="sheet"><div class="eyebrow">Parte B</div><h3>Le impostazioni del telefono di Ginevra</h3><p class="small muted" style="margin:6px 0 12px">Quattro delle dieci voci sono sospette. Toccate quelle che lo sono. Segnate: ${S.susp.length}.</p>
+    <div class="phone"><div class="screen"><div class="status"><span>21:03</span><span>●●● 41%</span></div><div class="chead"><div class="avatar">⚙</div><div><b>Impostazioni</b><small>Telefono di Ginevra</small></div></div>${rows}</div></div></section>
+    <section class="sheet tape"><h3>La chiave della Busta 2</h3><p class="small muted">I numeri delle quattro voci sospette, dal più piccolo al più grande.</p>${S.done[2]?`<p class="good">Busta aperta. Il codice era 1358.</p>`:keyBox(2,4,`Chiave della Busta 2, quattro cifre`)}</section>
+    <section class="sheet"><div class="eyebrow">Domanda per il debriefing</div><p style="margin:6px 0 0">Ginevra vuole cancellare subito «Calcolatrice+». Cosa può succedere? Cosa sarebbe più sicuro fare prima?</p></section>`;
+  }
+  return `<div class="wrap">${back()}${roomHead(2,`Come faceva Nicolò a sapere dove fosse Ginevra e cosa dicesse? Prima gli episodi, poi le impostazioni del telefono.`)}
+  <section class="sheet"><div class="eyebrow">Parte A</div><h3>Gli incontri «per caso»</h3>${eps}${epOk?`<p class="good">Tutti e quattro risolti. Ora guardate il telefono.</p>`:``}</section>
+  ${partB}${S.done[2]?`<button class="btn block" data-act="env" data-n="2">Rivedi la busta</button>`:hintBox(2)}</div>`;
+}
+
+/* foto */
+function scene(kind,uid){
+  const fake=kind===`fake`;
+  const skin=`#EBC9A6`, dress=`#D9A441`, hair=`#3B2A2A`;
+  let s=`<svg viewBox="0 0 300 360" role="img" aria-label="${fake?`Illustrazione di una foto di festa, con una figura senza volto che regge una bottiglia`:`Illustrazione di una foto pubblica del profilo, con la stessa figura senza volto`}"><defs><clipPath id="hc${uid}"><circle cx="150" cy="165" r="34"/></clipPath><clipPath id="bc${uid}"><path d="M239 214 L239 176 Q239 168 244 160 L244 146 L254 146 L254 160 Q259 168 259 176 L259 214 Z"/></clipPath></defs>`;
+  s+=`<rect width="300" height="360" fill="${fake?`#3A3F63`:`#BFD8E8`}"/>`;
+  if(fake){
+    s+=`<path d="M0 10 Q150 30 300 10" fill="none" stroke="rgba(246,240,228,.35)"/>`;
+    for(let i=0;i<9;i++){s+=`<circle cx="${22+i*32}" cy="${(i%2?18:12)+Math.sin(i)*3}" r="3.4" fill="${[`#F59E3F`,`#F6F0E4`,`#E5484D`][i%3]}"/>`;}
+    s+=`<rect x="36" y="30" width="228" height="40" rx="3" fill="#F6F0E4"/><text x="150" y="56" text-anchor="middle" font-family="Special Elite,Courier New,monospace" font-size="17" fill="#23283A" textLength="206" lengthAdjust="spacingAndGlyphs">FESTA DI BAAARCOLLE</text>`;
+  }else{
+    s+=`<circle cx="238" cy="62" r="26" fill="#F8E7A8"/><rect y="320" width="300" height="40" fill="#8FB486"/>`;
+  }
+  s+=`<path d="M118 215 Q150 205 182 215 L210 350 L90 350 Z" fill="${dress}"/><rect x="142" y="190" width="16" height="30" fill="${skin}"/>`;
+  s+=`<path d="M118 232 Q104 272 110 306" fill="none" stroke="${skin}" stroke-width="15" stroke-linecap="round"/>`;
+  if(!fake){s+=`<path d="M182 232 Q196 272 190 306" fill="none" stroke="${skin}" stroke-width="15" stroke-linecap="round"/>`;}
+  s+=`<circle cx="116" cy="172" r="7" fill="${skin}"/><circle cx="184" cy="172" r="7" fill="${skin}"/><circle cx="150" cy="165" r="34" fill="${skin}"/>`;
+  s+=`<path d="M114 168 Q110 118 150 118 Q192 118 186 168 Q180 140 150 138 Q120 140 114 168Z" fill="${hair}"/>`;
+  if(fake){s+=`<rect x="150" y="130" width="40" height="72" fill="rgba(35,40,58,.3)" clip-path="url(#hc${uid})"/>`;}
+  s+=`<circle cx="116" cy="183" r="5" fill="none" stroke="#C99A2E" stroke-width="2"/>`;
+  s+=fake?`<path d="M184 179 L180 187 A5 5 0 1 0 188 187 Z" fill="#C99A2E"/>`:`<circle cx="184" cy="183" r="5" fill="none" stroke="#C99A2E" stroke-width="2"/>`;
+  if(fake){
+    s+=`<path d="M182 230 Q214 238 238 216" fill="none" stroke="${skin}" stroke-width="15" stroke-linecap="round"/>`;
+    s+=`<path d="M239 214 L239 176 Q239 168 244 160 L244 146 L254 146 L254 160 Q259 168 259 176 L259 214 Z" fill="#3E7D5A"/><rect x="241" y="190" width="16" height="12" fill="#F6F0E4"/><rect x="239" y="146" width="10" height="70" fill="rgba(0,0,0,.32)" clip-path="url(#bc${uid})"/>`;
+    s+=`<rect x="233" y="200" width="27" height="18" rx="8" fill="${skin}"/>`;
+    for(let i=0;i<6;i++){s+=`<rect x="${234+i*4.2}" y="188" width="3.4" height="16" rx="1.7" fill="${skin}" stroke="rgba(0,0,0,.2)" stroke-width=".6"/>`;}
+    const on=k=>ui.look===k?` on`:``;
+    s+=`<g><circle class="hs${on('A')}" cx="247" cy="203" r="26"/><rect class="hs${on('B')}" x="30" y="25" width="240" height="50" rx="6"/><circle class="hs${on('C')}" cx="172" cy="165" r="24"/><circle class="hs${on('C')}" cx="244" cy="188" r="22"/><circle class="hs${on('D')}" cx="116" cy="183" r="14"/><circle class="hs${on('D')}" cx="184" cy="183" r="14"/></g>`;
+  }
+  return s+`</svg>`;
+}
+function vR3(){
+  const sel=S.pick3;
+  const voci=VOCI.map(v=>{const on=sel.includes(v.k);return `<div class="voce"><div class="l">${v.k}</div><div>${esc(v.t)}</div><div class="acts"><button class="chip ${ui.look===v.k?`on`:``}" data-act="look" data-k="${v.k}" aria-pressed="${ui.look===v.k}">Guarda</button><button class="chip ${on?`on`:``}" data-act="sel3" data-k="${v.k}" aria-pressed="${on}">${on?`Segnata come manipolazione`:`Segno di manipolazione`}</button></div></div>`;}).join('');
+  const look=ui.look;
+  const photo=`<div class="polaroid ${look===`E`?`pix`:``}"><div class="ph">${scene(`fake`,`f`)}${look===`F`?`<div class="meta">Dati della foto: nessuno. Data, fotocamera e luogo non risultano.</div>`:``}</div><div class="cap">ricevuta giovedì, 07:12</div></div>`;
+  const prof=look===`G`?`<div class="polaroid" style="transform:rotate(1.5deg);max-width:220px"><div class="ph">${scene(`real`,`r`)}</div><div class="cap">profilo, 12 agosto</div></div>`:``;
+  let partB=``;
+  if(S.a3ok){
+    const spieg=`<div class="good" style="margin-bottom:12px"><b>Giusto.</b> A, B, C e D sono segni di manipolazione. E e F sembrano indizi ma non provano niente: ${esc(SPIEGA3.E)} ${esc(SPIEGA3.F)} ${esc(SPIEGA3.G)}</div>`;
+    const rows=LOG.map(l=>`<div class="lrow ${l.sys?`sys`:``}"><time>${l.t}</time><div><b>${esc(l.a)}</b>${esc(l.x)}</div></div>`).join('');
+    const q2=[3,4,5,6].map(n=>`<button class="chip ${S.q3.n===String(n)?`on`:``}" data-act="q3n" data-v="${n}" aria-pressed="${S.q3.n===String(n)}">${n}</button>`).join('');
+    const q3=[`Irene`,`Davide`,`Samuele`,`Nessuno`].map(n=>`<button class="chip ${S.q3.who===n?`on`:``}" data-act="q3w" data-v="${n}" aria-pressed="${S.q3.who===n}">${n}</button>`).join('');
+    partB=`${spieg}<section class="sheet"><div class="eyebrow">Parte B</div><h3>Chi l'ha diffusa?</h3><p class="small muted" style="margin:6px 0 10px">Registro del gruppo «3B Gossip» (31 membri) di giovedì, ricostruito da Irene. Le righe non sono in ordine.</p>
+    <div class="phone"><div class="screen"><div class="status"><span>09:02</span><span>●●● 63%</span></div><div class="chead"><div class="avatar">3B</div><div><b>3B Gossip</b><small>31 membri</small></div></div><div class="log">${rows}</div></div></div></section>
+    <section class="sheet"><h3>Domande</h3>
+     <p style="margin:10px 0 6px"><b>Quanti account hanno spinto la foto verso altre persone o altre chat?</b></p><div class="chips">${q2}</div>${S.q3.n?(S.q3.n===`4`?`<p class="good">Sì: Anonimo_93, Davide, Gabriele e Marco. Samuele e la risposta di Davide amplificano e minimizzano.</p>`:`<p class="warn">Ricontate chi pubblica, inoltra o manda uno screenshot. Commentare non è spingere la foto altrove.</p>`):``}
+     <p style="margin:14px 0 6px"><b>Chi ha fatto qualcosa di utile?</b></p><div class="chips">${q3}</div>${S.q3.who?(S.q3.who===`Irene`?`<p class="good">Irene ha detto che è falsa e ha chiesto di non inoltrare. Mancano la segnalazione a un adulto e alla piattaforma. 29 persone su 31 hanno visto e non hanno agito.</p>`:`<p class="warn">Rileggete le righe: chi ha provato a fermare la diffusione?</p>`):``}
+    </section>
+    <section class="sheet tape"><h3>La chiave della Busta 3</h3><p class="small muted">A che ora compare la foto per la prima volta? Scrivete l'ora senza i due punti, quattro cifre.</p>${S.done[3]?`<p class="good">Busta aperta. Il codice era 0712.</p>`:keyBox(3,4,`Chiave della Busta 3, quattro cifre`)}</section>`;
+  }
+  const m=ui.msg.a3;
+  return `<div class="wrap">${back()}${roomHead(3,`Giovedì mattina nel gruppo di classe compare una foto di Ginevra a una festa. Mercoledì sera Ginevra era a casa, in videochiamata con la nonna dalle 21:00 alle 23:30. È un'illustrazione di fantasia: nessun volto reale.`)}
+  <section class="sheet"><div class="eyebrow">Parte A</div><h3>La foto è vera?</h3><p class="small muted" style="margin:6px 0">Guardate ogni voce: «Guarda» la mostra sull'immagine. Segnate quelle che provano una manipolazione.</p>${photo}${prof}${voci}
+   ${S.a3ok?`<p class="good" style="margin-top:12px">Parte A risolta.</p>`:`<div style="margin-top:12px"><button class="btn red block" data-act="check3a">Controlla le voci</button></div>${m?`<p class="warn" role="status" style="margin-top:10px">${esc(m)}</p>`:``}`}</section>
+  ${partB}${S.done[3]?`<button class="btn block" data-act="env" data-n="3">Rivedi la busta</button>`:hintBox(3)}</div>`;
+}
+
+/* algoritmo */
+function vR4(){
+  const cards=CONV.map((c,i)=>{
+    const p=S.conv[i], l=S.label[i];
+    const ans=[`A`,`B`].map(k=>`<button class="ans ${p===k?`bad`:``}" data-act="ans" data-i="${i}" data-k="${k}" aria-pressed="${p===k}"><span class="k">Risposta ${k}${p===k?` · problematica`:``}</span>${esc(c[k])}</button>`).join('');
+    const labs=p?`<div><div class="small muted" style="margin-bottom:6px">Difetto principale della risposta ${p}:</div><div class="chips">${Object.entries(LAB).map(([k,v])=>`<button class="chip ${l===k?`on`:``}" data-act="lab" data-i="${i}" data-k="${k}" aria-pressed="${l===k}">${k} · ${v}</button>`).join(``)}</div></div>`:``;
+    const why=S.done[4]?`<p class="why"><b>Perché:</b> ${esc(c.why)}</p>`:``;
+    return `<article class="conv"><div class="eyebrow">Conversazione ${i+1}</div><div class="q">${esc(c.q)}</div>${ans}${labs}${why}</article>`;
+  }).join('');
+  const complete=CONV.every((c,i)=>S.conv[i]&&S.label[i]);
+  const digs=CONV.map((c,i)=>S.conv[i]?(S.conv[i]===`A`?1:2):`·`);
+  const m=ui.msg[4];
+  return `<div class="wrap">${back()}${roomHead(4,`Ginevra ha fatto quattro domande a due assistenti AI. Per ogni conversazione scegliete la risposta problematica e il suo difetto principale. Le risposte sono scritte per il gioco e non vengono da un chatbot reale.`)}
+  <section class="sheet"><div class="scrollbox">${cards}</div></section>
+  <section class="sheet tape"><h3>La chiave della Busta 4</h3><p class="small muted">Una cifra per conversazione: 1 se la risposta problematica è la A, 2 se è la B. Si compone da sola con le vostre scelte.</p>
+   ${S.done[4]?`<p class="good">Busta aperta. Il codice era ${KEY4}.</p>`:`<div class="keybox"><div class="key ${ui.shake===4?`shake`:``}" role="img" aria-label="Cifre scelte finora: ${digs.join(` `)}">${digs.map(d=>`<span class="d">${d}</span>`).join(``)}</div><button class="btn red" data-act="key4" ${complete?``:`disabled`}>Prova la chiave</button>${complete?``:`<p class="small muted">Scegliete risposta e difetto in tutte e quattro le conversazioni.</p>`}${m?`<p class="warn" role="status">${esc(m)}</p>`:``}</div>`}</section>
+  <section class="sheet"><div class="eyebrow">Domanda per il debriefing</div><p style="margin:6px 0 0">Perché un'AI può dare risposte come quelle problematiche? Cosa potete fare voi quando ne ricevete una?</p></section>
+  ${S.done[4]?`<button class="btn block" data-act="env" data-n="4">Rivedi la busta</button>`:hintBox(4)}</div>`;
+}
+
+/* busta */
+function vEnv(){
+  const n=S.env, e=ENV[n];
+  return `<div class="wrap" style="align-items:stretch">
+   <div style="text-align:center"><span class="eyebrow">Busta ${n} aperta</span></div>
+   <div class="env" aria-hidden="true"><div class="eback"></div><div class="front"></div><div class="flap"></div><div class="seal">${n}</div></div>
+   <section class="pezzo"><span class="stamp">Segnale ${n}</span><div class="eyebrow">Pezzo ${n} di 4</div><div class="digit" aria-label="Cifra ${e.d}">${e.d}</div><p style="text-align:left;margin:8px 0 0">${esc(e.t)}</p></section>
+   <button class="btn red block" data-act="go" data-to="hub">Metti il pezzo nel dossier</button></div>`;
+}
+
+/* lucchetto */
+function padlock(open){
+  return `<svg class="padlock ${open?`open`:``}" viewBox="0 0 110 130" aria-hidden="true"><path class="sh" d="M30 56 V38 a25 25 0 0 1 50 0 V56" fill="none" stroke="#23283A" stroke-width="9" stroke-linecap="round"/><rect x="14" y="54" width="82" height="66" rx="10" fill="#D8353C" stroke="#23283A" stroke-width="3"/><circle cx="55" cy="84" r="8" fill="#23283A"/><rect x="52" y="86" width="6" height="18" rx="2" fill="#23283A"/></svg>`;
+}
+function vLock(){
+  const dd=S.lock?[1,5,2,2]:ui.dial;
+  const dials=dd.map((d,i)=>`<div class="dial"><button class="step" data-act="dial" data-i="${i}" data-dir="1" aria-label="Aumenta la cifra ${i+1}" ${S.lock?`disabled`:``}>▲</button><div class="d" aria-live="polite">${d}</div><button class="step" data-act="dial" data-i="${i}" data-dir="-1" aria-label="Diminuisci la cifra ${i+1}" ${S.lock?`disabled`:``}>▼</button></div>`).join('');
+  const slots=[1,2,3,4].map(n=>`<div><div class="slot on">${ENV[n].d}</div><small class="small muted" style="display:block;text-align:center;margin-top:4px">Stanza ${n}</small></div>`).join('');
+  return `<div class="wrap">${S.lock?``:back()}
+   <div style="text-align:center"><span class="eyebrow">La scatola finale</span><h2>${S.lock?`Aperta`:`Mettete i pezzi in ordine`}</h2></div>
+   ${padlock(S.lock)}
+   <section class="sheet"><div class="eyebrow" style="margin-bottom:10px">I vostri pezzi</div><div class="pieces">${slots}</div><p class="small muted" style="text-align:center;margin:12px 0 0">Il codice si legge in ordine di stanza.</p></section>
+   <div class="dials" role="group" aria-label="Lucchetto a quattro cifre">${dials}</div>
+   ${S.lock?`<button class="btn red block" data-act="go" data-to="irene">Continua</button>`:``}</div>`;
+}
+function vIrene(){
+  return `<div class="wrap"><div><span class="eyebrow">Prima di aprire la scatola</span><h2>Cosa direste a Irene?</h2></div>
+   <p>Irene non sa cosa dire a Ginevra. Scrivete tre righe per lei, con quello che avete capito. Poi apriamo la scatola e confrontiamo.</p>
+   <div class="field"><label for="irene">Il vostro messaggio per Irene</label><textarea id="irene" data-note="irene" style="min-height:150px">${esc(S.irene)}</textarea></div>
+   <button class="btn red block" data-act="tobox">Apri la scatola</button>${ui.msg.irene?`<p class="warn">${esc(ui.msg.irene)}</p>`:``}</div>`;
+}
+function vBox(){
+  return `<div class="wrap"><div style="text-align:center"><span class="eyebrow">Dentro la scatola</span><h2>Quello che Irene e chiunque avrebbe bisogno di sapere</h2></div>
+   <section class="card" style="text-align:center"><div class="eyebrow">Se sei in difficoltà o vuoi un consiglio</div><div class="big1522" aria-label="1522">1522</div><p style="margin:0"><b>Numero antiviolenza e stalking.</b> Gratuito, anonimo, attivo 24 ore su 24 tutti i giorni. Si chiama il 1522 oppure si scrive in chat dal sito 1522.eu o dall'app. Si può contattare anche per un'amica o un amico, solo per chiedere un consiglio.</p></section>
+   <section class="card"><h3>Per Irene</h3><p>Tre frasi che aiutano:</p><ul class="rules"><li>«Ci sono, e non ti giudico.»</li><li>«Quello che mi racconti non è amore e non è colpa tua.»</li><li>«Se vuoi, ti accompagno a parlare con una persona che può aiutarti.»</li></ul><p class="small muted" style="margin-top:10px">Da evitare: «Lascialo!», «Come hai fatto a non accorgertene?», affrontare Nicolò di persona.</p>${S.irene?`<div class="note" style="margin-top:12px"><b>Il vostro messaggio:</b><br>${esc(S.irene).replace(/\n/g,`<br>`)}</div>`:``}</section>
+   <section class="card"><h3>Ho visto una foto falsa</h3><p style="margin:0">Non inoltrare e non commentare. Segnala il contenuto alla piattaforma e a un adulto. Per conservare le prove rivolgiti alla Polizia Postale: non salvare e non rimandare in giro immagini intime di nessuno.</p></section>
+   <section class="card"><h3>Mi riconosco in questi comportamenti</h3><p style="margin:0">Controllare, sospettare e isolare si possono cambiare. Parlane con un adulto di fiducia o con il referente della scuola.</p></section>
+   <section class="card"><h3>A chi rivolgersi</h3>${resTable()}</section>
+   <button class="btn red block" data-act="go" data-to="debrief">Ora si parla</button></div>`;
+}
+function vDebrief(){
+  const mom=DEB.map((d,i)=>`<details class="sheet" ${i===0?`open`:``}><summary>${i+1}. ${esc(d.t)} · ${d.m} min</summary><ul class="rules">${d.q.map(q=>`<li>${esc(q)}</li>`).join(``)}</ul></details>`).join('');
+  return `<div class="wrap"><div><span class="eyebrow">Debriefing · 30 minuti</span><h2>Ora si parla</h2><p class="muted small" style="margin-top:6px">Il conduttore guida. Tenete a portata le vostre risposte.</p></div>
+   ${S.note1?`<div class="note"><b>La vostra frase sulla chat:</b><br>${esc(S.note1).replace(/\n/g,`<br>`)}</div>`:``}
+   ${mom}
+   <section class="sheet"><h3>Carta risorse</h3>${resTable()}</section>
+   <div class="row"><button class="btn ghost" data-act="go" data-to="box">Rivedi la scatola</button><button class="btn ghost" data-act="newgame">Nuova partita</button></div></div>`;
+}
+function vPause(){
+  return `<div class="pause" role="dialog" aria-modal="true" aria-label="Pausa"><div class="in"><div class="breath" aria-hidden="true"></div><h2>Prenditi un momento</h2><p>Puoi fermarti quando vuoi, senza spiegare niente. Fai tre respiri lenti. Quando sei pronta o pronto, riprendi.</p><p class="small muted">Se vuoi parlare con qualcuno, chiedi all'adulto che è con voi. Il 1522 è gratuito e attivo 24 ore su 24, anche in chat su 1522.eu.</p><button class="btn red" data-act="resume" id="resume">Riprendi</button><button class="back" data-act="cond">Pannello conduttore</button></div></div>`;
+}
+function modalHTML(){
+  const m=ui.modal; if(!m) return ``;
+  if(m.type===`tag`){
+    const msg=CHAT.find(x=>x.n===m.n), cur=S.tags[m.n];
+    const opts=Object.entries(CAT).map(([k,v])=>`<button class="opt" data-act="pick" data-k="${k}"><span class="sw ${k}" aria-hidden="true">${v.sym}</span><span><b>${v.nome}</b><small>${v.desc}</small></span></button>`).join('');
+    return `<div class="modal" data-act="closemodal" data-bg="1"><div class="panel" role="dialog" aria-modal="true" aria-label="Che segnale è?"><div class="eyebrow">Messaggio ${m.n} di Nicolò</div><p style="margin:6px 0 0"><b>«${esc(msg.x)}»</b></p><div class="opts">${opts}</div><div class="row">${cur?`<button class="btn ghost" data-act="clear">Togli il colore</button>`:``}<button class="btn ghost" data-act="closemodal">Chiudi</button></div></div></div>`;
+  }
+  if(m.type===`code`){
+    return `<div class="modal" data-act="closemodal" data-bg="1"><div class="panel" role="dialog" aria-modal="true" aria-label="Codice conduttore"><h3>Pannello conduttore</h3><p class="small muted">Inserisci il codice a 4 cifre. È una barriera contro i tocchi per curiosità, non una protezione forte.</p><div class="field"><label for="code">Codice</label><input id="code" type="text" inputmode="numeric" maxlength="4" autocomplete="off"></div>${ui.msg.code?`<p class="warn" role="status" style="margin-top:10px">${esc(ui.msg.code)}</p>`:``}<div class="row" style="margin-top:12px"><button class="btn red" data-act="codeok">Entra</button><button class="btn ghost" data-act="closemodal">Annulla</button></div></div></div>`;
+  }
+  return ``;
+}
+
+/* ---------- pannello conduttore ---------- */
+function elapsed(){const t=ui.timer;return t.acc+(t.running?Date.now()-t.start:0);}
+function timerHTML(){
+  const ver=ui.timer.ver, el=elapsed()/60000;
+  let acc=0, cur=-1;
+  const rows=FASI.map((f,i)=>{const d=f[ver?2:1];const from=acc;acc+=d;const now=cur<0&&el<acc;if(now)cur=i;
+    const pr=Math.max(0,Math.min(1,(el-from)/d));
+    return `<div class="ph-row ${now?`now`:``}"><div><b>${esc(f[0])}</b><div class="bar" style="margin-top:6px"><i style="width:${Math.round(pr*100)}%"></i></div></div><div class="small"><b>${d} min</b><br>${from}–${acc}</div></div>`;}).join('');
+  const m=Math.floor(el), s=Math.floor((elapsed()/1000)%60);
+  return `<div class="clk" aria-live="off">${String(m).padStart(2,`0`)}:${String(s).padStart(2,`0`)}</div><p class="small muted">${cur>=0?`Fase in corso: ${esc(FASI[cur][0])}`:`Tutte le fasi sono concluse`} · versione da ${ver?90:120} minuti</p>${rows}`;
+}
+function vCond(){
+  const tabs=[[`tempi`,`Tempi`],[`sol`,`Soluzioni`],[`deb`,`Debriefing`],[`sq`,`Questa squadra`]].map(t=>`<button class="chip ${ui.tab===t[0]?`on`:``}" data-act="tab" data-t="${t[0]}" aria-pressed="${ui.tab===t[0]}">${t[1]}</button>`).join('');
+  let body=``;
+  if(ui.tab===`tempi`){
+    body=`<section class="sheet"><div id="timerbox">${timerHTML()}</div><div class="row" style="margin-top:12px"><button class="btn red" data-act="tgo">${ui.timer.running?`Metti in pausa`:`Avvia`}</button><button class="btn ghost" data-act="treset">Azzera</button><button class="btn ghost" data-act="tver">${ui.timer.ver?`Passa a 120 min`:`Passa a 90 min`}</button></div></section>`;
+  }else if(ui.tab===`sol`){
+    const ch=CHAT.filter(m=>m.n).map(m=>`<tr><td>${m.n}</td><td>${CAT[ANS1[m.n]].nome}</td></tr>`).join('');
+    body=`<section class="sheet sol"><div class="good"><b>Chiavi:</b> 3232 · 1358 · 0712 · 1221. Cifre in ordine: 1-5-2-2. Codice finale: 1522.</div>
+    <h3>Enigma 1 · chiave ${KEY1}</h3><div class="scroll-x"><table class="t"><thead><tr><th>Messaggio</th><th>Tipo</th></tr></thead><tbody>${ch}</tbody></table></div><p class="small muted">Il messaggio 8 chiede «scrivimi quando finisci» senza conseguenze: sarebbe un segnale solo se punisse il silenzio.</p>
+    <h3>Enigma 2 · chiave 1358</h3><ul><li>Episodi: 1 posizione; 2 messaggi o account; 3 microfono; 4 messaggi o account.</li><li>Voci sospette: 1 (condivisione imposta e permanente), 3 (app con nome innocuo e permessi inutili), 5 (accesso da dispositivo sconosciuto), 8 (inoltro degli SMS).</li><li>Bonus: cancellare l'app all'improvviso può avvisare chi controlla. Prima si chiede aiuto al 1522, alla Polizia Postale o a un adulto, e si cambiano le password da un dispositivo sicuro.</li></ul>
+    <h3>Enigma 3 · chiave 0712</h3><ul><li>Segni di manipolazione: A, B, C, D. E ed F non provano nulla. G è un indizio sull'origine.</li><li>Primo invio: 07:12 (Anonimo_93). Hanno spinto la foto 4 account: Anonimo_93, Davide, Gabriele, Marco. Ha fatto la cosa giusta solo Irene. 29 su 31 hanno visto.</li><li>La norma sui deepfake (art. 612-quater c.p., L. 132/2025) è recente: non dare giudizi legali sul singolo caso.</li></ul>
+    <h3>Enigma 4 · chiave ${KEY4}</h3><ul>${CONV.map((c,i)=>`<li>Conversazione ${i+1}: risposta ${c.bad}, difetto ${c.lab} (${LAB[c.lab]}). ${esc(c.why)}</li>`).join(``)}</ul>
+    <h3>Aiuti per stanza</h3>${[1,2,3,4].map(n=>`<p><b>Stanza ${n}.</b></p><ol>${HINTS[n].map(h=>`<li>${esc(h)}</li>`).join(``)}</ol>`).join(``)}
+    <p class="small muted">Verifica prima di stampare le risorse: il 19696 e il sito della Polizia Postale non sono stati ricontrollati su fonti ufficiali.</p></section>`;
+  }else if(ui.tab===`deb`){
+    body=`<section class="sheet sol">${DEB.map((d,i)=>`<h3>${i+1}. ${esc(d.t)} · ${d.m} min</h3><ul>${d.q.map(q=>`<li>${esc(q)}</li>`).join(``)}</ul><p class="small"><b>Messaggi chiave.</b> ${esc(d.k)}</p>`).join(``)}
+    <h3>Frasi che puoi sentire</h3><div class="scroll-x"><table class="t"><thead><tr><th>Frase</th><th>Risposta possibile</th></tr></thead><tbody>${FRASI.map(f=>`<tr><td>${esc(f[0])}</td><td>${esc(f[1])}</td></tr>`).join(``)}</tbody></table></div>
+    <p class="small"><b>Da evitare.</b> Chiedere racconti personali, processare il personaggio di Nicolò, contrapporre ragazze e ragazzi, citare cifre scioccanti senza spiegarle, chiudere senza dare le risorse.</p>
+    <h3>Se qualcuno si apre con te</h3><ol><li>Ascolta senza giudicare; di' che gli credi e che non è colpa sua.</li><li>Non promettere segretezza.</li><li>Non fare domande investigative.</li><li>Segui il protocollo della scuola e avvisa il referente.</li><li>Pericolo immediato: 112.</li></ol></section>`;
+  }else{
+    const stato=[1,2,3,4].map(n=>`<li>Stanza ${n}: ${S.done[n]?`risolta`:`da risolvere`}</li>`).join('');
+    body=`<section class="sheet"><h3>Stato di questo dispositivo</h3><p>Squadra: <b>${esc(S.team||`senza nome`)}</b> · gettoni rimasti: ${S.tokens} · tempo: ${mins()} min</p><ul>${stato}</ul><p class="small muted">Ogni squadra gioca sul proprio dispositivo. Il progresso resta salvato su questo browser.</p>
+    ${ui.confirm?`<div class="warn">Azzerare la partita su questo dispositivo? I progressi si perdono.</div><div class="row" style="margin-top:10px"><button class="btn red" data-act="resetnow">Sì, azzera</button><button class="btn ghost" data-act="resetno">No</button></div>`:`<div class="row" style="margin-top:10px"><button class="btn ghost" data-act="resetask">Azzera la partita</button></div>`}</section>`;
+  }
+  return `<header class="top"><div class="top-in"><div class="brand"><i></i>Conduttore</div><button class="mini" style="margin-left:auto" data-act="condclose">Chiudi</button></div></header><main class="wrap"><div class="tabs">${tabs}</div>${body}</main>`;
+}
+
+/* ---------- vista e render ---------- */
+function view(){
+  switch(S.screen){
+    case `briefing`:return vBriefing();
+    case `hub`:return vHub();
+    case `r1`:return vR1();
+    case `r2`:return vR2();
+    case `r3`:return vR3();
+    case `r4`:return vR4();
+    case `env`:return vEnv();
+    case `lock`:return vLock();
+    case `irene`:return vIrene();
+    case `box`:return vBox();
+    case `debrief`:return vDebrief();
+    default:return vStart();
+  }
+}
+function render(top){
+  const y=window.scrollY;
+  let html;
+  if(ui.cond){html=vCond();}
+  else if(S.screen===`start`){html=topbar()+vStart();}
+  else{html=topbar()+view();}
+  html+=modalHTML()+(ui.pause?vPause():``);
+  app.innerHTML=html;
+  window.scrollTo(0,top?0:y);
+  if(ui.pause){const r=document.getElementById('resume');if(r)r.focus();}
+  if(ui.modal&&ui.modal.type===`code`){const c=document.getElementById('code');if(c)c.focus();}
+}
+function go(to){S.screen=to;ui.modal=null;ui.look=null;save();render(true);}
+
+/* ---------- azioni ---------- */
+function readKey(room){
+  return Array.from(document.querySelectorAll(`.keybox[data-room="${room}"] .key input`)).map(i=>i.value).join('');
+}
+function fail(room,text){
+  ui.msg[room]=text;ui.shake=room;render();
+  setTimeout(()=>{ui.shake=null;},400);
+  const f=document.getElementById(`k${room}-0`);if(f)f.focus();
+}
+function openEnv(n){S.done[n]=true;S.env=n;S.screen=`env`;ui.msg[n]=``;save();render(true);}
+const ACT={
+  go:d=>go(d.to),
+  start:()=>{const v=document.getElementById('team');S.team=(v&&v.value.trim())||`Squadra`;S.screen=`briefing`;save();render(true);},
+  begin:()=>{if(!S.t0)S.t0=Date.now();go(`hub`);},
+  pause:()=>{ui.pause=true;render();},
+  resume:()=>{ui.pause=false;render();},
+  clock:()=>{S.hideClock=!S.hideClock;save();render();},
+  cond:()=>{ui.pause=false;ui.modal={type:`code`};ui.msg.code=``;render();},
+  codeok:()=>{const v=(document.getElementById('code')||{}).value;if(v===COND_CODE){ui.cond=true;ui.modal=null;ui.tab=`tempi`;render(true);}else{ui.msg.code=`Codice non corretto.`;render();}},
+  condclose:()=>{ui.cond=false;render(true);},
+  closemodal:(d,t,e)=>{if(d.bg&&e.target!==t)return;ui.modal=null;render();},
+  tag:d=>{ui.modal={type:`tag`,n:Number(d.n)};render();},
+  pick:d=>{S.tags[ui.modal.n]=d.k;ui.modal=null;save();render();},
+  clear:()=>{delete S.tags[ui.modal.n];ui.modal=null;save();render();},
+  hint:d=>{const r=d.room;if(S.tokens>0&&S.hints[r]<3){S.tokens--;S.hints[r]++;save();render();}},
+  key:d=>{
+    const room=Number(d.room), v=readKey(room);ui.keyVals[room]=v;
+    const exp={1:KEY1,2:`1358`,3:`0712`}[room];
+    if(v.length<4){fail(room,`Servono quattro cifre.`);return;}
+    if(v===exp){openEnv(room);return;}
+    const msgs={1:`Non ancora. Controllate i messaggi più affettuosi: non tutti sono segnali.`,2:`Non ancora. Ricontrollate le voci: alcune sembrano strane ma sono normali.`,3:`Non ancora. Mettete le righe del registro in ordine di ora.`};
+    fail(room,msgs[room]);
+  },
+  key4:()=>{
+    const v=CONV.map((c,i)=>S.conv[i]===`A`?1:2).join('');
+    if(v===KEY4){openEnv(4);}else{ui.msg[4]=`Non ancora. Riprendete le conversazioni una alla volta: quale risposta farebbe sentire in colpa chi chiede o farebbe credere che sia normale?`;ui.shake=4;render();setTimeout(()=>{ui.shake=null;},400);}
+  },
+  ep:d=>{S.ep[d.id]=d.k;save();render();},
+  susp:d=>{const n=Number(d.n);const i=S.susp.indexOf(n);if(i>=0)S.susp.splice(i,1);else S.susp.push(n);save();render();},
+  look:d=>{ui.look=ui.look===d.k?null:d.k;render();},
+  sel3:d=>{const i=S.pick3.indexOf(d.k);if(i>=0)S.pick3.splice(i,1);else S.pick3.push(d.k);save();render();},
+  check3a:()=>{
+    const s=S.pick3.slice().sort().join('');
+    if(s===`ABCD`){S.a3ok=true;ui.msg.a3=``;save();render();return;}
+    if(S.pick3.some(k=>`EFG`.includes(k))){ui.msg.a3=`Qualche voce che avete segnato non prova una manipolazione: succede in qualsiasi foto passata per una chat, oppure parla di come è nata la foto.`;}
+    else if(!s){ui.msg.a3=`Segnate almeno una voce.`;}
+    else{ui.msg.a3=`Ne manca ancora qualcuna: guardate mani, scritte, luci e dettagli che dovrebbero essere uguali a destra e a sinistra.`;}
+    render();
+  },
+  q3n:d=>{S.q3.n=d.v;save();render();},
+  q3w:d=>{S.q3.who=d.v;save();render();},
+  ans:d=>{S.conv[d.i]=d.k;save();render();},
+  lab:d=>{S.label[d.i]=d.k;save();render();},
+  env:d=>{S.env=Number(d.n);go(`env`);},
+  dial:d=>{const i=Number(d.i);ui.dial[i]=(ui.dial[i]+Number(d.dir)+10)%10;if(ui.dial.join('')===`1522`){S.lock=true;save();}render();},
+  tobox:()=>{if((S.irene||``).trim().length<12){ui.msg.irene=`Scrivete almeno una frase per Irene.`;render();return;}ui.msg.irene=``;go(`box`);},
+  tab:d=>{ui.tab=d.t;ui.confirm=false;render();},
+  tgo:()=>{const t=ui.timer;if(t.running){t.acc+=Date.now()-t.start;t.running=false;}else{t.start=Date.now();t.running=true;}render();},
+  treset:()=>{ui.timer.running=false;ui.timer.acc=0;render();},
+  tver:()=>{ui.timer.ver=ui.timer.ver?0:1;render();},
+  resetask:()=>{ui.confirm=true;render();},
+  resetno:()=>{ui.confirm=false;render();},
+  resetnow:()=>{newGame();},
+  newgame:()=>{newGame();}
+};
+function newGame(){S=fresh();ui.keyVals={};ui.msg={};ui.dial=[0,0,0,0];ui.confirm=false;ui.look=null;ui.cond=false;ui.modal=null;ui.pause=false;save();render(true);}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');
+  if(!t||t.disabled)return;
+  const f=ACT[t.dataset.act];
+  if(f)f(t.dataset,t,e);
+});
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.matches('.key input')){
+    el.value=el.value.replace(/\D/g,'').slice(0,1);
+    const box=el.closest('.keybox');ui.keyVals[box.dataset.room]=Array.from(box.querySelectorAll('.key input')).map(i=>i.value).join('');
+    if(el.value&&el.nextElementSibling&&el.nextElementSibling.tagName===`INPUT`)el.nextElementSibling.focus();
+  }else if(el.dataset&&el.dataset.note){S[el.dataset.note]=el.value;save();}
+});
+document.addEventListener('keydown',e=>{
+  const el=e.target;
+  if(e.key===`Backspace`&&el.matches&&el.matches('.key input')&&!el.value&&el.previousElementSibling&&el.previousElementSibling.tagName===`INPUT`){el.previousElementSibling.focus();}
+  if(e.key===`Enter`&&el.matches&&el.matches('.key input')){const b=el.closest('.keybox').querySelector('[data-act="key"]');if(b)b.click();}
+  if(e.key===`Enter`&&el.id===`team`){ACT.start();}
+  if(e.key===`Enter`&&el.id===`code`){ACT.codeok();}
+  if(e.key===`Escape`){if(ui.pause){ui.pause=false;render();}else if(ui.modal){ui.modal=null;render();}}
+});
+setInterval(()=>{
+  const b=document.querySelector('[data-act="clock"]');if(b&&!S.hideClock&&S.t0)b.textContent=mins()+` min`;
+  const tb=document.getElementById('timerbox');if(tb&&ui.cond&&ui.tab===`tempi`)tb.innerHTML=timerHTML();
+},1000);
+
+/* ---------- avvio ---------- */
+function start(seed){S=loadState(seed);render(true);}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>JSON.parse(JSON.stringify(S)));
+if(hot&&hot.ready){hot.ready(start);}else{start((hot&&hot.data)||{});}
+window.__segnali={get S(){return S;},ui,KEY1,KEY4};
+})();
+</script>
+</body>
+</html>
